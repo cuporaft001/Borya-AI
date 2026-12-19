@@ -49,7 +49,8 @@ public final class BoryaChatScreen extends Screen {
                 .build();
         addDrawableChild(sendButton);
 
-        addDrawableChild(ButtonWidget.builder(Text.literal("Обновить настройки"), button -> reloadConfig())
+        addDrawableChild(ButtonWidget.builder(Text.literal("Настройки API"), button ->
+                        client.setScreen(new BoryaSettingsScreen(this)))
                 .dimensions(this.width - 142, 30, 130, 20)
                 .build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Забыть диалог"), button -> clearHistory())
@@ -66,23 +67,12 @@ public final class BoryaChatScreen extends Screen {
             history = ConversationHistory.load();
             status = config.hasApiKey()
                     ? "DeepSeek подключится при отправке сообщения."
-                    : "Добавь API-ключ в config/borya-ai.json и нажми «Обновить настройки».";
+                    : "Открой «Настройки API» и вставь ключ DeepSeek.";
         } catch (IOException exception) {
             config = new BoryaAiConfig();
             history = new ConversationHistory();
             status = "Ошибка чтения настроек: " + safeMessage(exception);
         }
-    }
-
-    private void reloadConfig() {
-        try {
-            config = BoryaAiConfig.load();
-            status = config.hasApiKey() ? "Настройки перечитаны. Можно разговаривать." :
-                    "Файл создан. Добавь API-ключ в config/borya-ai.json.";
-        } catch (IOException exception) {
-            status = "Не удалось перечитать настройки: " + safeMessage(exception);
-        }
-        updateButtons();
     }
 
     private void clearHistory() {
@@ -101,8 +91,14 @@ public final class BoryaChatScreen extends Screen {
         String userText = input.getText().trim();
         if (userText.isEmpty()) return;
 
-        if (config == null || !config.hasApiKey()) {
-            status = "Нет API-ключа. Открой config/borya-ai.json, добавь ключ и нажми «Обновить настройки».";
+        try {
+            config = BoryaAiConfig.load();
+        } catch (IOException exception) {
+            status = "Не удалось прочитать настройки API: " + safeMessage(exception);
+            return;
+        }
+        if (!config.hasApiKey()) {
+            status = "Нет API-ключа. Открой «Настройки API».";
             return;
         }
 
