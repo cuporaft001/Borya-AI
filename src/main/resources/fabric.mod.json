@@ -3,7 +3,7 @@
   "id": "borya_ai",
   "version": "${version}",
   "name": "Borya AI",
-  "description": "Adds optional DeepSeek inference to McFriend's original Mind and its own character prompt.",
+  "description": "Adds an in-game DeepSeek API settings menu and optional test chat for the McFriend Borya mod.",
   "authors": [
     "cuporaft001"
   ],
