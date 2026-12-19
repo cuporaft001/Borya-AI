@@ -107,7 +107,7 @@ public final class BoryaChatScreen extends Screen {
         }
 
         String gameContext = GameContext.describe(client);
-        String systemPrompt = PersonalityPrompt.build(gameContext, history.all());
+        String systemPrompt = PersonalityPrompt.build(gameContext);
         history.add("user", userText);
         List<ConversationHistory.Message> outgoing = history.last(config.historyMessages);
         waiting = true;
