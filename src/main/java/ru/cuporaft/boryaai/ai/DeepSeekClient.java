@@ -29,6 +29,27 @@ public final class DeepSeekClient {
             String systemPrompt,
             List<ConversationHistory.Message> history
     ) {
+        JsonArray messages = new JsonArray();
+        messages.add(message("system", systemPrompt));
+        for (ConversationHistory.Message entry : history) {
+            messages.add(message(entry.role(), entry.content()));
+        }
+        return send(config, messages);
+    }
+
+    /** Used by McFriend's built-in Mind. The original Prompt and its memory are preserved verbatim. */
+    public static CompletableFuture<String> replyToNativeMind(
+            BoryaAiConfig config,
+            String originalSystemPrompt,
+            String nativeUserMessage
+    ) {
+        JsonArray messages = new JsonArray();
+        messages.add(message("system", originalSystemPrompt));
+        messages.add(message("user", nativeUserMessage));
+        return send(config, messages);
+    }
+
+    private static CompletableFuture<String> send(BoryaAiConfig config, JsonArray messages) {
         if (config == null || !config.hasApiKey()) {
             return CompletableFuture.failedFuture(new IllegalStateException("Не указан DeepSeek API-ключ."));
         }
@@ -59,12 +80,6 @@ public final class DeepSeekClient {
         JsonObject thinking = new JsonObject();
         thinking.addProperty("type", "disabled");
         requestBody.add("thinking", thinking);
-
-        JsonArray messages = new JsonArray();
-        messages.add(message("system", systemPrompt));
-        for (ConversationHistory.Message entry : history) {
-            messages.add(message(entry.role(), entry.content()));
-        }
         requestBody.add("messages", messages);
 
         HttpRequest request = HttpRequest.newBuilder(endpoint)
@@ -112,11 +127,11 @@ public final class DeepSeekClient {
             throw new IllegalStateException("DeepSeek не вернул текст ответа.");
         }
         JsonObject choice = root.getAsJsonArray("choices").get(0).getAsJsonObject();
-        JsonObject message = choice.getAsJsonObject("message");
-        if (message == null || !message.has("content") || message.get("content").isJsonNull()) {
+        JsonObject responseMessage = choice.getAsJsonObject("message");
+        if (responseMessage == null || !responseMessage.has("content") || responseMessage.get("content").isJsonNull()) {
             throw new IllegalStateException("В ответе DeepSeek отсутствует текст.");
         }
-        String answer = message.get("content").getAsString().trim();
+        String answer = responseMessage.get("content").getAsString().trim();
         if (answer.isBlank()) throw new IllegalStateException("DeepSeek вернул пустой ответ.");
         return answer.length() > 3000 ? answer.substring(0, 2997) + "…" : answer;
     }
