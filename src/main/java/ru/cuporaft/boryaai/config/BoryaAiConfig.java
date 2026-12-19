@@ -22,6 +22,8 @@ public final class BoryaAiConfig {
     public int maxTokens = 480;
     public int historyMessages = 12;
     public int requestTimeoutSeconds = 45;
+    /** When true, use DeepSeek for the original McFriend Mind/Llm reactions too. */
+    public boolean interceptNativeMind = true;
 
     public static BoryaAiConfig load() throws IOException {
         if (Files.notExists(FILE)) {
