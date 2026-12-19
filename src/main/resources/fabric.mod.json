@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "borya_ai",
+  "version": "${version}",
+  "name": "Borya AI",
+  "description": "Adds an optional DeepSeek-powered conversation companion for the Borya Minecraft mod.",
+  "authors": ["cuporaft001"],
+  "contact": {
+    "sources": "https://github.com/cuporaft001/Borya-AI"
+  },
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ru.cuporaft.boryaai.BoryaAiClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
