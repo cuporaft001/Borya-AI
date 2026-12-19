@@ -37,18 +37,6 @@ public final class DeepSeekClient {
         return send(config, messages);
     }
 
-    /** Used by McFriend's built-in Mind. The original Prompt and its memory are preserved verbatim. */
-    public static CompletableFuture<String> replyToNativeMind(
-            BoryaAiConfig config,
-            String originalSystemPrompt,
-            String nativeUserMessage
-    ) {
-        JsonArray messages = new JsonArray();
-        messages.add(message("system", originalSystemPrompt));
-        messages.add(message("user", nativeUserMessage));
-        return send(config, messages);
-    }
-
     private static CompletableFuture<String> send(BoryaAiConfig config, JsonArray messages) {
         if (config == null || !config.hasApiKey()) {
             return CompletableFuture.failedFuture(new IllegalStateException("Не указан DeepSeek API-ключ."));

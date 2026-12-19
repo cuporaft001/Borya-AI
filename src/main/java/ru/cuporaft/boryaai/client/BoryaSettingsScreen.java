@@ -16,10 +16,8 @@ import java.util.concurrent.CompletionException;
 
 /**
  * Local DeepSeek settings screen.
- *
- * In singleplayer, the integrated server shares this game's config directory, so the
- * server-side McFriend Llm mixin can read the key. A remote dedicated server has its
- * own config directory and must be configured on the server as well.
+ * In singleplayer, the integrated server shares this game's config directory.
+ * A remote dedicated server has its own config and must be configured by its admin.
  */
 public final class BoryaSettingsScreen extends Screen {
     private final Screen parent;
@@ -28,7 +26,6 @@ public final class BoryaSettingsScreen extends Screen {
     private TextFieldWidget apiKeyField;
     private TextFieldWidget modelField;
     private ButtonWidget revealButton;
-    private ButtonWidget nativeMindButton;
     private ButtonWidget saveButton;
     private ButtonWidget testButton;
 
@@ -73,12 +70,6 @@ public final class BoryaSettingsScreen extends Screen {
         modelField.setText(config.model == null ? "deepseek-flash" : config.model);
         addDrawableChild(modelField);
 
-        nativeMindButton = ButtonWidget.builder(nativeMindLabel(), button -> {
-            config.interceptNativeMind = !config.interceptNativeMind;
-            nativeMindButton.setMessage(nativeMindLabel());
-        }).dimensions(left, 151, contentWidth, 20).build();
-        addDrawableChild(nativeMindButton);
-
         testButton = ButtonWidget.builder(Text.literal("Проверить API"), button -> testConnection())
                 .dimensions(left, this.height - 29, 105, 20).build();
         addDrawableChild(testButton);
@@ -98,7 +89,7 @@ public final class BoryaSettingsScreen extends Screen {
         try {
             config = BoryaAiConfig.load();
             status = config.hasApiKey()
-                    ? "Ключ сохранён. DeepSeek готов к подключению."
+                    ? "Ключ сохранён. DeepSeek готов к проверке."
                     : "Вставь API-ключ, затем нажми «Сохранить».";
         } catch (IOException exception) {
             config = new BoryaAiConfig();
@@ -117,12 +108,6 @@ public final class BoryaSettingsScreen extends Screen {
         }
     }
 
-    private Text nativeMindLabel() {
-        return Text.literal(config.interceptNativeMind
-                ? "ИИ в реакциях Бори: ВКЛ"
-                : "ИИ в реакциях Бори: ВЫКЛ");
-    }
-
     private BoryaAiConfig draftConfig() {
         BoryaAiConfig draft = new BoryaAiConfig();
         draft.apiKey = apiKeyField.getText().trim();
@@ -133,22 +118,17 @@ public final class BoryaSettingsScreen extends Screen {
         draft.maxTokens = config.maxTokens;
         draft.historyMessages = config.historyMessages;
         draft.requestTimeoutSeconds = config.requestTimeoutSeconds;
-        draft.interceptNativeMind = config.interceptNativeMind;
         return draft;
     }
 
     private void saveConfig() {
         BoryaAiConfig draft = draftConfig();
-        if (draft.model.isBlank()) {
-            status = "Укажи название модели DeepSeek.";
-            return;
-        }
         try {
             draft.save();
             config = draft;
             status = draft.hasApiKey()
-                    ? "Сохранено. DeepSeek будет использоваться в следующих реакциях Бори."
-                    : "Ключ очищен. Без ключа Боря вернётся к исходному провайдеру McFriend.";
+                    ? "Сохранено. Ключ будет использоваться в тестовом чате Borya-AI."
+                    : "Ключ очищен.";
         } catch (IOException exception) {
             status = "Не удалось сохранить настройки: " + safeMessage(exception);
         }
@@ -186,7 +166,6 @@ public final class BoryaSettingsScreen extends Screen {
         if (saveButton != null) saveButton.active = !testing;
         if (testButton != null) testButton.active = !testing && apiKeyField != null
                 && !apiKeyField.getText().isBlank();
-        if (nativeMindButton != null) nativeMindButton.active = !testing;
     }
 
     @Override
@@ -198,10 +177,10 @@ public final class BoryaSettingsScreen extends Screen {
         int left = (this.width - contentWidth) / 2;
 
         context.drawTextWithShadow(textRenderer, "API-ключ DeepSeek", left, 60, 0xE0E0E0);
-        context.drawTextWithShadow(textRenderer, "Модель (например, deepseek-flash или deepseek-v4-pro)", left, 107, 0xE0E0E0);
+        context.drawTextWithShadow(textRenderer, "Модель (deepseek-flash или deepseek-v4-pro)", left, 107, 0xE0E0E0);
         context.drawTextWithShadow(textRenderer, "Адрес: https://api.deepseek.com/chat/completions", left, 179, 0xAAB8C8);
         context.drawTextWithShadow(textRenderer, status, left, 193, 0xF0D38A);
-        context.drawTextWithShadow(textRenderer, "Ключ хранится локально в config/borya-ai.json.", left, 205, 0x9AA8B8);
+        context.drawTextWithShadow(textRenderer, "Сейчас ключ используется тестовым чатом Borya-AI.", left, 205, 0x9AA8B8);
 
         super.render(context, mouseX, mouseY, delta);
     }
@@ -218,10 +197,7 @@ public final class BoryaSettingsScreen extends Screen {
 
     private static Throwable unwrap(Throwable throwable) {
         Throwable current = throwable;
-        while (current.getCause() != null
-                && (current instanceof CompletionException || current.getCause() != null)) {
-            current = current.getCause();
-        }
+        while (current.getCause() != null) current = current.getCause();
         return current;
     }
 
