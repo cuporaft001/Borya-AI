@@ -11,6 +11,10 @@ import java.util.List;
 public final class PersonalityPrompt {
     private PersonalityPrompt() {}
 
+    public static String build(String gameContext) {
+        return build(gameContext, List.of());
+    }
+
     public static String build(String gameContext, List<ConversationHistory.Message> history) {
         StringBuilder memory = new StringBuilder();
         if (history != null) {
