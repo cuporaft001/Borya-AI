@@ -3,18 +3,24 @@
   "id": "borya_ai",
   "version": "${version}",
   "name": "Borya AI",
-  "description": "Adds an optional DeepSeek-powered conversation companion for the Borya Minecraft mod.",
+  "description": "Adds optional DeepSeek inference to McFriend's original Mind and its own character prompt.",
   "authors": ["cuporaft001"],
   "contact": {
     "sources": "https://github.com/cuporaft001/Borya-AI"
   },
   "license": "MIT",
-  "environment": "client",
+  "environment": "*",
   "entrypoints": {
+    "main": [
+      "ru.cuporaft.boryaai.BoryaAiMain"
+    ],
     "client": [
       "ru.cuporaft.boryaai.BoryaAiClient"
     ]
   },
+  "mixins": [
+    "borya-ai.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.16.0",
     "minecraft": "~1.21.1",
