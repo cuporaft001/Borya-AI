@@ -1,6 +1,7 @@
 package ru.cuporaft.boryaai.mixin;
 
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.Coerce;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,6 +17,7 @@ import java.util.concurrent.CompletableFuture;
  * Its original Mind, Prompt, memory, perception and speech pipeline remain in charge;
  * only the HTTP provider is replaced when the user has configured a DeepSeek key.
  */
+@Pseudo
 @Mixin(targets = "net.donila.friend.mind.Llm", remap = false)
 public abstract class DeepSeekLlmMixin {
     @Inject(
