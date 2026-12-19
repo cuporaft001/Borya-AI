@@ -11,7 +11,7 @@ class PersonalityPromptTest {
         assertTrue(prompt.contains("Ты — Боря"));
         assertTrue(prompt.contains("НЕ ассистент"));
         assertTrue(prompt.contains("свои мысли, желания, привычки и настроение"));
-        assertTrue(prompt.contains("не выдумывай знания"));
+        assertTrue(prompt.contains("Не выдумывай знания"));
     }
 
     @Test
