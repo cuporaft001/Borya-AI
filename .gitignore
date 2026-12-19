@@ -1,0 +1,12 @@
+.gradle/
+build/
+out/
+run/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+*.log
+# Never commit a real API key or local chat history.
+config/borya-ai.json
+config/borya-ai-history.json
