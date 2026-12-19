@@ -9,9 +9,9 @@ class PersonalityPromptTest {
     void promptKeepsBoryasCoreIdentity() {
         String prompt = PersonalityPrompt.build("Проверочный контекст");
         assertTrue(prompt.contains("Ты — Боря"));
-        assertTrue(prompt.contains("Ты не питомец"));
-        assertTrue(prompt.contains("собственный характер"));
-        assertTrue(prompt.contains("этот чат сам по себе НЕ выполняет игровые действия"));
+        assertTrue(prompt.contains("НЕ ассистент"));
+        assertTrue(prompt.contains("свои мысли, желания, привычки и настроение"));
+        assertTrue(prompt.contains("не выдумывай знания"));
     }
 
     @Test
