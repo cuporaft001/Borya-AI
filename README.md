@@ -10,7 +10,7 @@
 
 | Провайдер | Модель по умолчанию | Ключ |
 |---|---|---|
-| Gemini (по умолчанию) | \`gemini-2.5-flash\` | Нужен |
+| Gemini (по умолчанию) | \`gemini-3.8-flash\` | Нужен |
 | Groq | \`llama-3.3-70b-versatile\` | Нужен |
 | OpenRouter (free) | \`openrouter/free\` | Нужен |
 | Ollama | \`qwen2.5:1.5b\` | Не нужен |
