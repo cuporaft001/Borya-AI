@@ -36,7 +36,7 @@ jobs:
           git fetch --depth 1 origin d0dff7611fdbb5c24ed01ab1fc0f38c60f93d8c6
           git checkout FETCH_HEAD
 
-      - name: Apply native DeepSeek integration to McFriend source
+      - name: Apply native multi-provider Borya AI patch to McFriend
         run: python tools/apply_native_ai.py upstream patches
 
       - name: Build the original mod (not an addon)
