@@ -38,7 +38,7 @@ replace(
     settings,
     'public String url = "http://127.0.0.1:11434/v1/chat/completions";\n    public String model = "friend";',
     'public String url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";\n'
-    '    public String model = "gemini-2.5-flash";\n'
+    '    public String model = "gemini-3.8-flash";\n'
     '    public String provider = "gemini";\n'
     '    public String apiKey = "";\n'
     '    public boolean aiReactionsEnabled = true;\n'
@@ -61,7 +61,7 @@ replace(
                     if (legacyDeepSeek || legacyDefault) {
                         loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
                         if (loaded.model == null || "friend".equals(loaded.model)
-                                || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-2.5-flash";
+                                || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-3.8-flash";
                         loaded.provider = "gemini";
                         loaded.save();
                     } else if (loaded.provider == null) {
@@ -77,8 +77,8 @@ replace(
     settings,
     "    public Llm.Settings forRequest() {",
     "    public boolean requiresApiKey() {\n"
-    "        boolean local = \"ollama\".equals(this.provider) || this.url.startsWith(\"http://127.0.0.1\") "
-    "|| this.url.startsWith(\"http://localhost\");\n"
+    "        boolean local = \"ollama\".equals(this.provider) || (this.url != null && (this.url.startsWith(\"http://127.0.0.1\") "
+    "|| this.url.startsWith(\"http://localhost\")));\n"
     "        return !local && (this.apiKey == null || this.apiKey.isBlank());\n"
     "    }\n\n"
     "    public Llm.Settings forRequest() {",
