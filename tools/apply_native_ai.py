@@ -46,6 +46,23 @@ replace(
 )
 replace(
     settings,
+    '''                if (loaded != null) {
+                    McFriend.LOGGER.info("Настройки прочитаны: {}", path);
+                    return loaded;
+                }''',
+    '''                if (loaded != null) {
+                    if ("http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
+                        loaded.url = "https://api.deepseek.com/chat/completions";
+                        if ("friend".equals(loaded.model)) loaded.model = "deepseek-flash";
+                        loaded.save();
+                    }
+                    McFriend.LOGGER.info("Настройки прочитаны: {}", path);
+                    return loaded;
+                }''',
+    "migrate old default Ollama config to DeepSeek",
+)
+replace(
+    settings,
     "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds);",
     "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds, this.apiKey);",
     "LLM request settings",
