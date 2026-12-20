@@ -39,12 +39,12 @@ public final class BoryaAiSettingsScreen extends Screen {
 
         this.endpoint = new EditBox(this.font, left, 91, width, 20, Component.literal("Адрес API"));
         this.endpoint.setMaxLength(300);
-        this.endpoint.setValue(settings.url == null ? presetUrl("gemini") : settings.url);
+        this.endpoint.setValue(settings.url == null || "deepseek".equals(settings.provider) ? presetUrl("gemini") : settings.url);
         this.addRenderableWidget(this.endpoint);
 
         this.model = new EditBox(this.font, left, 134, width, 20, Component.literal("Модель"));
         this.model.setMaxLength(120);
-        this.model.setValue(settings.model == null ? presetModel("gemini") : settings.model);
+        this.model.setValue(settings.model == null || "deepseek".equals(settings.provider) ? presetModel("gemini") : settings.model);
         this.addRenderableWidget(this.model);
 
         this.apiKey = new EditBox(this.font, left, 177, width, 20, Component.literal("API-ключ"));
