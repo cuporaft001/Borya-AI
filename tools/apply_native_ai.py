@@ -34,6 +34,32 @@ for relative in [
 ]:
     copy_patch(relative)
 
+
+fabric_events = ROOT / "loaders/fabric-1.21.1/src/main/java/net/donila/friend/fabric/FabricEvents.java"
+replace(
+    fabric_events,
+    "import net.donila.friend.platform.Events;",
+    "import net.donila.friend.platform.Events;\\nimport net.donila.friend.mind.BoryaBrain;",
+    "Fabric chat bridge brain import",
+)
+replace(
+    fabric_events,
+    "import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;",
+    "import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;\\nimport net.fabricmc.fabric.api.message.v1.ServerMessageEvents;",
+    "Fabric chat event import",
+)
+replace(
+    fabric_events,
+    "public final class FabricEvents implements Events {",
+    """public final class FabricEvents implements Events {
+
+    public FabricEvents() {
+        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) ->
+                BoryaBrain.chatMessage(sender, message.signedContent()));
+    }""",
+    "register normal Minecraft chat listener",
+)
+
 settings = COMMON / "mind/Settings.java"
 replace(
     settings,
