@@ -77,8 +77,9 @@ replace(
     settings,
     "    public Llm.Settings forRequest() {",
     "    public boolean requiresApiKey() {\n"
-    "        return !\"ollama\".equals(this.provider) && !this.url.startsWith(\"http://127.0.0.1\") "
-    "&& !this.url.startsWith(\"http://localhost\");\n"
+    "        boolean local = \"ollama\".equals(this.provider) || this.url.startsWith(\"http://127.0.0.1\") "
+    "|| this.url.startsWith(\"http://localhost\");\n"
+    "        return !local && (this.apiKey == null || this.apiKey.isBlank());\n"
     "    }\n\n"
     "    public Llm.Settings forRequest() {",
     "provider key requirement helper",
