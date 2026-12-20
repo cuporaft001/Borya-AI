@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component;
 
 /** Provider selector for cloud APIs and a local Ollama server. */
 public final class BoryaAiSettingsScreen extends Screen {
-    private static final String[] PROVIDERS = {"deepseek", "gemini", "groq", "openrouter", "ollama", "custom"};
+    private static final String[] PROVIDERS = {"gemini", "groq", "openrouter", "ollama", "custom"};
     private final Screen parent;
     private EditBox endpoint;
     private EditBox model;
@@ -29,7 +29,7 @@ public final class BoryaAiSettingsScreen extends Screen {
         Settings settings = Settings.get();
         int left = this.width / 2 - 150;
         int width = 300;
-        this.provider = settings.provider == null ? "deepseek" : settings.provider;
+        this.provider = settings.provider == null || "deepseek".equals(settings.provider) ? "gemini" : settings.provider;
         this.enabled = settings.enabled;
         this.reactions = settings.aiReactionsEnabled;
 
@@ -39,12 +39,12 @@ public final class BoryaAiSettingsScreen extends Screen {
 
         this.endpoint = new EditBox(this.font, left, 91, width, 20, Component.literal("Адрес API"));
         this.endpoint.setMaxLength(300);
-        this.endpoint.setValue(settings.url == null ? presetUrl("deepseek") : settings.url);
+        this.endpoint.setValue(settings.url == null ? presetUrl("gemini") : settings.url);
         this.addRenderableWidget(this.endpoint);
 
         this.model = new EditBox(this.font, left, 134, width, 20, Component.literal("Модель"));
         this.model.setMaxLength(120);
-        this.model.setValue(settings.model == null ? presetModel("deepseek") : settings.model);
+        this.model.setValue(settings.model == null ? presetModel("gemini") : settings.model);
         this.addRenderableWidget(this.model);
 
         this.apiKey = new EditBox(this.font, left, 177, width, 20, Component.literal("API-ключ"));
@@ -85,7 +85,6 @@ public final class BoryaAiSettingsScreen extends Screen {
 
     private Component providerLabel() {
         return Component.literal("Провайдер: " + switch (provider) {
-            case "deepseek" -> "DeepSeek";
             case "gemini" -> "Gemini";
             case "groq" -> "Groq";
             case "openrouter" -> "OpenRouter (free)";
@@ -100,7 +99,7 @@ public final class BoryaAiSettingsScreen extends Screen {
             case "groq" -> "https://api.groq.com/openai/v1/chat/completions";
             case "openrouter" -> "https://openrouter.ai/api/v1/chat/completions";
             case "ollama" -> "http://127.0.0.1:11434/v1/chat/completions";
-            default -> "https://api.deepseek.com/chat/completions";
+            default -> "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
         };
     }
 
@@ -110,7 +109,7 @@ public final class BoryaAiSettingsScreen extends Screen {
             case "groq" -> "llama-3.3-70b-versatile";
             case "openrouter" -> "openrouter/free";
             case "ollama" -> "qwen2.5:1.5b";
-            default -> "deepseek-flash";
+            default -> "gemini-2.5-flash";
         };
     }
 
