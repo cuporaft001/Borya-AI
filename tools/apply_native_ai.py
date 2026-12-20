@@ -28,6 +28,7 @@ def copy_patch(relative: str) -> None:
 
 for relative in [
     "common/src/main/java/net/donila/friend/mind/BoryaBrain.java",
+    "common/src/main/java/net/donila/friend/mind/Llm.java",
     "common/src/main/java/net/donila/friend/client/BoryaAiSettingsScreen.java",
     "common/src/main/java/net/donila/friend/client/BoryaAiChatScreen.java",
 ]:
@@ -96,28 +97,6 @@ replace(
     "LLM request settings",
 )
 
-llm = COMMON / "mind/Llm.java"
-replace(
-    llm,
-    'connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");',
-    'connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");\n'
-    '            if (settings.apiKey() != null && !settings.apiKey().isBlank()) {\n'
-    '                connection.setRequestProperty("Authorization", "Bearer " + settings.apiKey());\n'
-    '            }',
-    "OpenAI-compatible bearer header",
-)
-replace(
-    llm,
-    '        root.addProperty("stream", false);',
-    '        root.addProperty("stream", false);',
-    "use fast non-thinking replies for in-game dialogue",
-)
-replace(
-    llm,
-    "public record Settings(String url, String model, double temperature, int maxTokens, int timeoutSeconds) {",
-    "public record Settings(String url, String model, double temperature, int maxTokens, int timeoutSeconds, String apiKey) {",
-    "LLM settings record",
-)
 
 borya = COMMON / "entity/BoryaEntity.java"
 replace(borya, "import net.donila.friend.mind.Settings;",
