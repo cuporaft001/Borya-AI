@@ -38,7 +38,7 @@ replace(
     settings,
     'public String url = "http://127.0.0.1:11434/v1/chat/completions";\n    public String model = "friend";',
     'public String url = "https://api.deepseek.com/chat/completions";\n'
-    '    public String model = "deepseek-chat";\n'
+    '    public String model = "deepseek-flash";\n'
     '    public String apiKey = "";\n'
     '    public boolean aiReactionsEnabled = true;\n'
     '    public int aiReactionCooldownSeconds = 12;',
@@ -60,6 +60,15 @@ replace(
     '                connection.setRequestProperty("Authorization", "Bearer " + settings.apiKey());\n'
     '            }',
     "DeepSeek bearer header",
+)
+replace(
+    llm,
+    '        root.addProperty("stream", false);',
+    '        root.addProperty("stream", false);\n'
+    '        JsonObject thinking = new JsonObject();\n'
+    '        thinking.addProperty("type", "disabled");\n'
+    '        root.add("thinking", thinking);',
+    "use fast non-thinking replies for in-game dialogue",
 )
 replace(
     llm,
