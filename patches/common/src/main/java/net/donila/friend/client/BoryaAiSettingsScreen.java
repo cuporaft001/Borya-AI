@@ -36,7 +36,7 @@ public final class BoryaAiSettingsScreen extends Screen {
 
         this.model = new EditBox(this.font, left, 108, width, 20, Component.literal("Модель"));
         this.model.setMaxLength(100);
-        this.model.setValue(settings.model == null ? "deepseek-chat" : settings.model);
+        this.model.setValue(settings.model == null ? "deepseek-flash" : settings.model);
         this.addRenderableWidget(this.model);
 
         this.apiKey = new EditBox(this.font, left, 154, width, 20, Component.literal("API-ключ"));
