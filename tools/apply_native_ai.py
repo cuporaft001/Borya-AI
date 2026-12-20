@@ -58,10 +58,15 @@ replace(
                             && (loaded.url == null
                             || ("http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)
                             && (loaded.model == null || "friend".equals(loaded.model))));
-                    if (legacyDeepSeek || legacyDefault) {
+                    if (legacyDeepSeek) {
                         loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-                        if (loaded.model == null || "friend".equals(loaded.model)
-                                || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-3.8-flash";
+                        loaded.model = "gemini-3.8-flash";
+                        loaded.provider = "gemini";
+                        loaded.apiKey = "";
+                        loaded.save();
+                    } else if (legacyDefault) {
+                        loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                        if (loaded.model == null || "friend".equals(loaded.model)) loaded.model = "gemini-3.8-flash";
                         loaded.provider = "gemini";
                         loaded.save();
                     } else if (loaded.provider == null) {
