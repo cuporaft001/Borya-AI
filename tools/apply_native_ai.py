@@ -39,13 +39,13 @@ fabric_events = ROOT / "loaders/fabric-1.21.1/src/main/java/net/donila/friend/fa
 replace(
     fabric_events,
     "import net.donila.friend.platform.Events;",
-    "import net.donila.friend.platform.Events;\\nimport net.donila.friend.mind.BoryaBrain;",
+    "import net.donila.friend.platform.Events;\nimport net.donila.friend.mind.BoryaBrain;",
     "Fabric chat bridge brain import",
 )
 replace(
     fabric_events,
     "import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;",
-    "import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;\\nimport net.fabricmc.fabric.api.message.v1.ServerMessageEvents;",
+    "import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;\nimport net.fabricmc.fabric.api.message.v1.ServerMessageEvents;",
     "Fabric chat event import",
 )
 replace(
