@@ -10,7 +10,6 @@
 
 | Провайдер | Модель по умолчанию | Ключ |
 |---|---|---|
-| DeepSeek | \`deepseek-flash\` | Нужен |
 | Gemini (по умолчанию) | \`gemini-2.5-flash\` | Нужен |
 | Groq | \`llama-3.3-70b-versatile\` | Нужен |
 | OpenRouter (free) | \`openrouter/free\` | Нужен |
