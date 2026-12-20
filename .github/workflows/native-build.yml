@@ -2,7 +2,7 @@ name: Build modified original McFriend
 
 on:
   push:
-    branches: [main, feature/native-deepseek-brain]
+    branches: [main, feature/native-deepseek-brain, feature/provider-selector-local-ollama]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
           git fetch --depth 1 origin d0dff7611fdbb5c24ed01ab1fc0f38c60f93d8c6
           git checkout FETCH_HEAD
 
-      - name: Apply native DeepSeek integration to McFriend source
+      - name: Apply native multi-provider Borya AI patch to McFriend
         run: python tools/apply_native_ai.py upstream patches
 
       - name: Build the original mod (not an addon)
@@ -58,14 +58,14 @@ jobs:
             exit 1
           fi
           mkdir -p release
-          cp "$JAR" release/mcfriend-1.0.0-deepseek.jar
-          sha256sum release/mcfriend-1.0.0-deepseek.jar | tee release/SHA256.txt
+          cp "$JAR" release/mcfriend-1.0.0-multiprovider.jar
+          sha256sum release/mcfriend-1.0.0-multiprovider.jar | tee release/SHA256.txt
           unzip -p "$JAR" fabric.mod.json > release/fabric.mod.json
 
       - name: Upload modified original mod
         uses: actions/upload-artifact@v4
         with:
-          name: mcfriend-1.0.0-deepseek
+          name: mcfriend-1.0.0-multiprovider
           path: release/
           if-no-files-found: error
           retention-days: 30
