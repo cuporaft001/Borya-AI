@@ -1,0 +1,65 @@
+name: Build modified original McFriend
+
+on:
+  push:
+    branches: [main, feature/native-deepseek-brain]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-fabric-1-21-1:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Borya-AI patch repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Download original McFriend source
+        run: |
+          git clone --depth 1 https://github.com/noctivvv/mcfriend.git upstream
+          cd upstream
+          git checkout d0dff7611fdbb5c24ed01ab1fc0f38c60f93d8c6
+
+      - name: Apply native DeepSeek integration to McFriend source
+        run: python tools/apply_native_ai.py upstream patches
+
+      - name: Build the original mod (not an addon)
+        working-directory: upstream/loaders/fabric-1.21.1
+        run: |
+          chmod +x gradlew
+          ./gradlew build --no-daemon --stacktrace
+
+      - name: Verify the produced jar is the modified original mod
+        run: |
+          JAR="upstream/loaders/fabric-1.21.1/build/libs/mcfriend-1.0.0.jar"
+          test -f "$JAR"
+          unzip -p "$JAR" fabric.mod.json | grep -q '"id"[[:space:]]*:[[:space:]]*"mcfriend"'
+          jar tf "$JAR" | grep -q 'net/donila/friend/mind/BoryaBrain.class'
+          jar tf "$JAR" | grep -q 'net/donila/friend/client/BoryaAiSettingsScreen.class'
+          jar tf "$JAR" | grep -q 'net/donila/friend/client/BoryaAiChatScreen.class'
+          if jar tf "$JAR" | grep -q 'ru/cuporaft/boryaai/'; then
+            echo "Unexpected separate-addon classes found in output"
+            exit 1
+          fi
+          mkdir -p release
+          cp "$JAR" release/mcfriend-1.0.0-deepseek.jar
+          sha256sum release/mcfriend-1.0.0-deepseek.jar | tee release/SHA256.txt
+          unzip -p "$JAR" fabric.mod.json > release/fabric.mod.json
+
+      - name: Upload modified original mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcfriend-1.0.0-deepseek
+          path: release/
+          if-no-files-found: error
+          retention-days: 30
