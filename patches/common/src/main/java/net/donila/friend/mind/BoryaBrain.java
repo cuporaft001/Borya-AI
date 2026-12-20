@@ -198,7 +198,9 @@ public final class BoryaBrain {
         state.player = player.getUUID();
         if (state.events.size() >= MAX_EVENTS) state.events.removeFirst();
         state.events.addLast(event);
-        state.lastEventTick = borya.level().getGameTime() - (urgent ? DEBOUNCE_TICKS : 0);
+        long now = borya.level().getGameTime();
+        borya.diary().write(now, "игрок сделал", event, "", 1, "наблюдение", "действие", player.getName().getString());
+        state.lastEventTick = now - (urgent ? DEBOUNCE_TICKS : 0);
     }
 
     private static void watchPlayer(BoryaEntity borya, State state, Settings settings) {
