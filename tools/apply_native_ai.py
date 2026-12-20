@@ -64,17 +64,17 @@ replace(
 )
 replace(
     settings,
-    "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds);",
     "    public Llm.Settings forRequest() {",
-    "    public boolean requiresApiKey() {\n"
-    "        return !\"ollama\".equals(this.provider) && !this.url.startsWith(\"http://127.0.0.1\") "
-    "&& !this.url.startsWith(\"http://localhost\");\n"
-    "    }\n\n"
+    "    public boolean requiresApiKey() {\\n"
+    "        return !\\"ollama\\".equals(this.provider) && !this.url.startsWith(\\"http://127.0.0.1\\") "
+    "&& !this.url.startsWith(\\"http://localhost\\");\\n"
+    "    }\\n\\n"
     "    public Llm.Settings forRequest() {",
     "provider key requirement helper",
 )
 replace(
     settings,
+    "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds);",
     "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds, this.apiKey);",
     "LLM request settings",
 )
