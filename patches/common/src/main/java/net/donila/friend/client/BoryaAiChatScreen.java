@@ -33,7 +33,7 @@ public final class BoryaAiChatScreen extends Screen {
         if (this.minecraft == null || this.minecraft.player == null || input == null) return;
         String message = input.getValue().trim().replace('\n', ' ');
         if (message.isEmpty()) return;
-        this.minecraft.player.connection.sendCommand("mcfriend say " + message);
+        this.minecraft.getConnection().sendCommand("mcfriend say " + message);
         this.minecraft.setScreen(null);
     }
 
