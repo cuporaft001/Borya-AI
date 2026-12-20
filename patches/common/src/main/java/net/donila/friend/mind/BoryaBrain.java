@@ -179,7 +179,11 @@ public final class BoryaBrain {
                     state.thinking = false;
                     if (borya.isRemoved() || !borya.isAlive() || borya.level() != world) return;
                     if (error != null) {
-                        McFriend.LOGGER.warn("Боря: DeepSeek не ответил: {}", rootMessage(error));
+                        String reason = rootMessage(error);
+                        McFriend.LOGGER.warn("Боря: DeepSeek не ответил: {}", reason);
+                        if (player.isAlive()) {
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("DeepSeek не ответил: " + reason));
+                        }
                         return;
                     }
                     if (answer == null || answer.isBlank()) return;
