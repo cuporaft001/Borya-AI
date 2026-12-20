@@ -101,6 +101,9 @@ replace(borya, "import net.donila.friend.mind.Settings;",
 replace(borya, "        this.обУсталости.tick(this);",
         "        this.обУсталости.tick(this);\n        BoryaBrain.tick(this);",
         "BoryaEntity native brain tick")
+replace(borya, "        this.noteGift(what, who);",
+        "        this.noteGift(what, who);\\n        BoryaBrain.gift(this, who, what);",
+        "BoryaEntity gift reaction")
 
 mcfriend = COMMON / "McFriend.java"
 replace(mcfriend, "import net.donila.friend.mind.Settings;",
