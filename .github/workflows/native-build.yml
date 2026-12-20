@@ -2,7 +2,7 @@ name: Build modified original McFriend
 
 on:
   push:
-    branches: [main, feature/native-deepseek-brain]
+    branches: [main, feature/native-deepseek-brain, feature/provider-selector-local-ollama]
   pull_request:
     branches: [main]
   workflow_dispatch:
