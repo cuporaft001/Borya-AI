@@ -52,10 +52,17 @@ replace(
                     return loaded;
                 }''',
     '''                if (loaded != null) {
-                    if ("http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
-                        loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-                        if ("friend".equals(loaded.model) || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-2.5-flash";
-                        if ("deepseek".equals(loaded.provider)) loaded.provider = "gemini";
+                    if (loaded.url == null
+                            || loaded.url.contains("deepseek.com")
+                            || "deepseek".equals(loaded.provider)
+                            || "http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
+                        if (loaded.url == null || loaded.url.contains("deepseek.com")
+                                || "http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
+                            loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                        }
+                        if (loaded.model == null || "friend".equals(loaded.model)
+                                || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-2.5-flash";
+                        loaded.provider = "gemini";
                         loaded.save();
                     }
                     McFriend.LOGGER.info("Настройки прочитаны: {}", path);
