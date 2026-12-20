@@ -39,6 +39,7 @@ replace(
     'public String url = "http://127.0.0.1:11434/v1/chat/completions";\n    public String model = "friend";',
     'public String url = "https://api.deepseek.com/chat/completions";\n'
     '    public String model = "deepseek-flash";\n'
+    '    public String provider = "deepseek";\n'
     '    public String apiKey = "";\n'
     '    public boolean aiReactionsEnabled = true;\n'
     '    public int aiReactionCooldownSeconds = 12;',
@@ -64,6 +65,16 @@ replace(
 replace(
     settings,
     "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds);",
+    "    public Llm.Settings forRequest() {",
+    "    public boolean requiresApiKey() {\n"
+    "        return !\"ollama\".equals(this.provider) && !this.url.startsWith(\"http://127.0.0.1\") "
+    "&& !this.url.startsWith(\"http://localhost\");\n"
+    "    }\n\n"
+    "    public Llm.Settings forRequest() {",
+    "provider key requirement helper",
+)
+replace(
+    settings,
     "return new Llm.Settings(this.url, this.model, this.temperature, this.maxTokens, this.timeoutSeconds, this.apiKey);",
     "LLM request settings",
 )
@@ -81,10 +92,7 @@ replace(
 replace(
     llm,
     '        root.addProperty("stream", false);',
-    '        root.addProperty("stream", false);\n'
-    '        JsonObject thinking = new JsonObject();\n'
-    '        thinking.addProperty("type", "disabled");\n'
-    '        root.add("thinking", thinking);',
+    '        root.addProperty("stream", false);',
     "use fast non-thinking replies for in-game dialogue",
 )
 replace(
@@ -220,4 +228,9 @@ for language, values in {
     data.update(values)
     path.write_text(json.dumps(data, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
 
-print("Native DeepSeek brain patch applied to original McFriend source.")
+brain = PATCH / "common/src/main/java/net/donila/friend/mind/BoryaBrain.java"
+brain_text = brain.read_text(encoding="utf-8")
+brain_text = brain_text.replace("blank(settings.apiKey)", "settings.requiresApiKey()")
+brain.write_text(brain_text, encoding="utf-8")
+
+print("Native multi-provider Borya AI patch applied to original McFriend source.")
