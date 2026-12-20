@@ -41,8 +41,13 @@ public final class BoryaBrain {
         Platform.get().events().blockBroken((level, player, pos, state, blockEntity) ->
                 observe(level, player, "ты сломал " + state.getBlock().getName().getString(), false));
         Platform.get().events().useBlock((player, level, hand, hit) -> {
-            BlockState block = level.getBlockState(hit.getBlockPos());
-            observe(level, player, "ты взаимодействовал с " + block.getBlock().getName().getString(), false);
+            ItemStack held = player.getItemInHand(hand);
+            if (!held.isEmpty() && held.getItem() instanceof net.minecraft.world.item.BlockItem) {
+                observe(level, player, "ты пытаешься поставить " + held.getHoverName().getString(), false);
+            } else {
+                BlockState block = level.getBlockState(hit.getBlockPos());
+                observe(level, player, "ты взаимодействовал с " + block.getBlock().getName().getString(), false);
+            }
             return InteractionResult.PASS;
         });
         Platform.get().events().attackEntity((player, level, hand, target, hit) -> {
@@ -218,6 +223,11 @@ public final class BoryaBrain {
         if (player.isSprinting() && !state.wasSprinting) {
             observeBorya(borya, player, "ты внезапно побежал", false);
         }
+        boolean jumping = player.getDeltaMovement().y > 0.22;
+        if (jumping && !state.wasJumping) {
+            observeBorya(borya, player, "ты подпрыгнул рядом со мной", false);
+        }
+        state.wasJumping = jumping;
 
         Vec3 toBorya = borya.getEyePosition().subtract(player.getEyePosition()).normalize();
         boolean lookingAtBorya = player.getViewVector(1.0F).dot(toBorya) > 0.97;
@@ -300,6 +310,7 @@ public final class BoryaBrain {
         private boolean thinking;
         private boolean wasSneaking;
         private boolean wasSprinting;
+        private boolean wasJumping;
         private boolean alreadyLooked;
         private int lookTicks;
         private double lastDistance = -1.0;
