@@ -1,7 +1,7 @@
 package ru.cuporaft.boryaai.ai;
 
 /**
- * A standalone chat persona aligned with McFriend's own Prompt subsystem.
+ * Character guidance based on the supplied McFriend manual. The original task system remains authoritative.
  * The native Mind integration uses McFriend's original Prompt directly instead.
  */
 public final class PersonalityPrompt {
