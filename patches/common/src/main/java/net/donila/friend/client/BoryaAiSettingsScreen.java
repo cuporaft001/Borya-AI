@@ -105,11 +105,11 @@ public final class BoryaAiSettingsScreen extends Screen {
 
     private static String presetModel(String id) {
         return switch (id) {
-            case "gemini" -> "gemini-2.5-flash";
+            case "gemini" -> "gemini-3.8-flash";
             case "groq" -> "llama-3.3-70b-versatile";
             case "openrouter" -> "openrouter/free";
             case "ollama" -> "qwen2.5:1.5b";
-            default -> "gemini-2.5-flash";
+            default -> "gemini-3.8-flash";
         };
     }
 
