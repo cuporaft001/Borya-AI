@@ -133,6 +133,28 @@ public final class BoryaBrain {
         }
     }
 
+    /** Routes ordinary Minecraft chat messages addressed to Borya into the native dialogue. */
+    public static void chatMessage(ServerPlayer player, String rawMessage) {
+        if (player == null || rawMessage == null) return;
+        String message = rawMessage.strip();
+        int prefixLength;
+        if (message.regionMatches(true, 0, "Боря", 0, 4)) prefixLength = 4;
+        else if (message.regionMatches(true, 0, "Borya", 0, 5)) prefixLength = 5;
+        else return;
+        String request = message.substring(prefixLength).replaceFirst("^[\\s,:;.!?—-]+", "").strip();
+        if (request.isEmpty()) request = "Ты здесь?";
+        Settings settings = Settings.get();
+        if (!settings.enabled || settings.requiresApiKey() || !(player.level() instanceof ServerLevel world)) return;
+        double max = range(settings);
+        BoryaEntity nearest = null;
+        double best = max * max;
+        for (BoryaEntity candidate : world.getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(max), Entity::isAlive)) {
+            double distance = candidate.distanceToSqr(player);
+            if (distance < best) { best = distance; nearest = candidate; }
+        }
+        if (nearest != null) chat(nearest, player, request);
+    }
+
     public static boolean chat(BoryaEntity borya, ServerPlayer player, String message) {
         if (message == null || message.isBlank()) return false;
         Settings settings = Settings.get();
