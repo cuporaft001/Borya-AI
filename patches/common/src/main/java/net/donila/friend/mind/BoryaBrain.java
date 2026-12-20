@@ -95,8 +95,8 @@ public final class BoryaBrain {
         if (now - state.lastRequestTick < cooldown || borya.isSleeping() || borya.bubble().говорит()) return;
         if (!(borya.level() instanceof ServerLevel world)) return;
 
-        ServerPlayer player = state.player == null ? null : world.getPlayerByUUID(state.player);
-        if (player == null || !player.isAlive()) {
+        Player found = state.player == null ? null : world.getPlayerByUUID(state.player);
+        if (!(found instanceof ServerPlayer player) || !player.isAlive()) {
             state.events.clear();
             state.player = null;
             return;
