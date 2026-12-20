@@ -12,6 +12,8 @@ import ru.cuporaft.boryaai.ai.PersonalityPrompt;
 import ru.cuporaft.boryaai.config.BoryaAiConfig;
 import ru.cuporaft.boryaai.game.GameContext;
 import ru.cuporaft.boryaai.memory.ConversationHistory;
+import ru.cuporaft.boryaai.network.BoryaReplyPayload;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -102,6 +104,12 @@ public final class BoryaChatScreen extends Screen {
             return;
         }
 
+        java.util.UUID boryaUuid = GameContext.nearestBoryaUuid(client);
+        if (boryaUuid == null) {
+            status = "Подойди к Боре поближе (не дальше 8 блоков), чтобы начать разговор.";
+            return;
+        }
+
         String gameContext = GameContext.describe(client);
         String systemPrompt = PersonalityPrompt.build(gameContext);
         history.add("user", userText);
@@ -119,7 +127,8 @@ public final class BoryaChatScreen extends Screen {
                         status = "Не удалось получить ответ: " + safeMessage(unwrap(throwable));
                     } else {
                         history.add("assistant", answer);
-                        status = "Боря ответил.";
+                        ClientPlayNetworking.send(new BoryaReplyPayload(boryaUuid.toString(), answer));
+                        status = "Ответ отправлен настоящей Боре — посмотри на её речевой пузырь.";
                         try {
                             history.save();
                         } catch (IOException exception) {
