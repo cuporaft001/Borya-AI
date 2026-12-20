@@ -22,13 +22,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: gradle
 
       - name: Download original McFriend source
         run: |
-          git clone --depth 1 https://github.com/noctivvv/mcfriend.git upstream
+          mkdir upstream
           cd upstream
-          git checkout d0dff7611fdbb5c24ed01ab1fc0f38c60f93d8c6
+          git init
+          git remote add origin https://github.com/noctivvv/mcfriend.git
+          git fetch --depth 1 origin d0dff7611fdbb5c24ed01ab1fc0f38c60f93d8c6
+          git checkout FETCH_HEAD
 
       - name: Apply native DeepSeek integration to McFriend source
         run: python tools/apply_native_ai.py upstream patches
