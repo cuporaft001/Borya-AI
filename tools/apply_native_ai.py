@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply the native DeepSeek brain patch to the upstream McFriend source tree."""
+"""Apply the native multi-provider Borya AI patch to the upstream McFriend source tree."""
 from __future__ import annotations
 import json
 import shutil
@@ -37,13 +37,13 @@ settings = COMMON / "mind/Settings.java"
 replace(
     settings,
     'public String url = "http://127.0.0.1:11434/v1/chat/completions";\n    public String model = "friend";',
-    'public String url = "https://api.deepseek.com/chat/completions";\n'
-    '    public String model = "deepseek-flash";\n'
-    '    public String provider = "deepseek";\n'
+    'public String url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";\n'
+    '    public String model = "gemini-2.5-flash";\n'
+    '    public String provider = "gemini";\n'
     '    public String apiKey = "";\n'
     '    public boolean aiReactionsEnabled = true;\n'
     '    public int aiReactionCooldownSeconds = 12;',
-    "DeepSeek config fields",
+    "default cloud provider config fields",
 )
 replace(
     settings,
@@ -53,14 +53,15 @@ replace(
                 }''',
     '''                if (loaded != null) {
                     if ("http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
-                        loaded.url = "https://api.deepseek.com/chat/completions";
-                        if ("friend".equals(loaded.model)) loaded.model = "deepseek-flash";
+                        loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
+                        if ("friend".equals(loaded.model) || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-2.5-flash";
+                        if ("deepseek".equals(loaded.provider)) loaded.provider = "gemini";
                         loaded.save();
                     }
                     McFriend.LOGGER.info("Настройки прочитаны: {}", path);
                     return loaded;
                 }''',
-    "migrate old default Ollama config to DeepSeek",
+    "migrate legacy defaults to Gemini",
 )
 replace(
     settings,
@@ -87,7 +88,7 @@ replace(
     '            if (settings.apiKey() != null && !settings.apiKey().isBlank()) {\n'
     '                connection.setRequestProperty("Authorization", "Bearer " + settings.apiKey());\n'
     '            }',
-    "DeepSeek bearer header",
+    "OpenAI-compatible bearer header",
 )
 replace(
     llm,
