@@ -193,7 +193,7 @@ public final class BoryaBrain {
 
     private static void watchPlayer(BoryaEntity borya, State state, Settings settings) {
         if (!(borya.level() instanceof ServerLevel world)) return;
-        Player player = world.getNearestPlayer(borya, range(settings), candidate -> !candidate.isSpectator());
+        Player player = world.getNearestPlayer(borya.getX(), borya.getY(), borya.getZ(), range(settings), candidate -> !candidate.isSpectator());
         if (player == null) {
             state.lastDistance = -1.0;
             state.wasSneaking = false;
@@ -220,7 +220,7 @@ public final class BoryaBrain {
         }
 
         Vec3 toBorya = borya.getEyePosition().subtract(player.getEyePosition()).normalize();
-        boolean lookingAtBorya = player.getLookAngle().dot(toBorya) > 0.97;
+        boolean lookingAtBorya = player.getViewVector(1.0F).dot(toBorya) > 0.97;
         if (lookingAtBorya) {
             state.lookTicks++;
             if (state.lookTicks == 3 && !state.alreadyLooked) {
