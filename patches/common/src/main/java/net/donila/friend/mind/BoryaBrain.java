@@ -66,9 +66,14 @@ public final class BoryaBrain {
             return InteractionResultHolder.pass(stack);
         });
         Platform.get().events().livingDamaged((entity, source, baseDamage, damageTaken, blocked) -> {
-            if (entity instanceof BoryaEntity borya && source.getEntity() instanceof Player player) {
-                observeBorya(borya, player, "меня задела твоя атака", true);
-            } else if (entity instanceof Player player && damageTaken > 0.0F) {
+            if (source.getEntity() instanceof Player attacker && entity != attacker && damageTaken > 0.0F) {
+                if (entity instanceof BoryaEntity borya) {
+                    observeBorya(borya, attacker, "ты ударил меня", true);
+                } else {
+                    observe(entity.level(), attacker, "ты ударил " + entity.getName().getString(), true);
+                }
+            }
+            if (entity instanceof Player player && damageTaken > 0.0F) {
                 Entity attacker = source.getEntity();
                 observe(entity.level(), player, "тебя ранил " +
                         (attacker == null ? "кто-то" : attacker.getName().getString()), true);
