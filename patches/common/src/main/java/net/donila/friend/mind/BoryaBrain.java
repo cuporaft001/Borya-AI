@@ -72,6 +72,14 @@ public final class BoryaBrain {
                 } else {
                     observe(entity.level(), attacker, "ты ударил " + entity.getName().getString(), true);
                 }
+            } else if (entity instanceof BoryaEntity borya && damageTaken > 0.0F) {
+                Player nearby = borya.level().getNearestPlayer(
+                        borya.getX(), borya.getY(), borya.getZ(), range(Settings.get()), candidate -> !candidate.isSpectator());
+                if (nearby instanceof ServerPlayer serverPlayer) {
+                    Entity attacker = source.getEntity();
+                    observeBorya(borya, serverPlayer, "меня ранил " +
+                            (attacker == null ? "какая-то опасность" : attacker.getName().getString()), true);
+                }
             }
             if (entity instanceof Player player && damageTaken > 0.0F) {
                 Entity attacker = source.getEntity();
@@ -198,6 +206,8 @@ public final class BoryaBrain {
     }
 
     private static void observeBorya(BoryaEntity borya, Player player, String event, boolean urgent) {
+        Settings settings = Settings.get();
+        if (!settings.enabled || !settings.aiReactionsEnabled || blank(settings.apiKey)) return;
         if (!(borya.level() instanceof ServerLevel)) return;
         State state = STATES.computeIfAbsent(borya.getUUID(), ignored -> new State());
         if (state.player != null && !state.player.equals(player.getUUID())) state.events.clear();
