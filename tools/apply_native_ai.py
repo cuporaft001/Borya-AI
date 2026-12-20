@@ -52,17 +52,20 @@ replace(
                     return loaded;
                 }''',
     '''                if (loaded != null) {
-                    if (loaded.url == null
-                            || loaded.url.contains("deepseek.com")
-                            || "deepseek".equals(loaded.provider)
-                            || "http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
-                        if (loaded.url == null || loaded.url.contains("deepseek.com")
-                                || "http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)) {
-                            loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
-                        }
+                    boolean legacyDeepSeek = "deepseek".equals(loaded.provider)
+                            || (loaded.url != null && loaded.url.contains("deepseek.com"));
+                    boolean legacyDefault = loaded.provider == null
+                            && (loaded.url == null
+                            || ("http://127.0.0.1:11434/v1/chat/completions".equals(loaded.url)
+                            && (loaded.model == null || "friend".equals(loaded.model))));
+                    if (legacyDeepSeek || legacyDefault) {
+                        loaded.url = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
                         if (loaded.model == null || "friend".equals(loaded.model)
                                 || "deepseek-flash".equals(loaded.model)) loaded.model = "gemini-2.5-flash";
                         loaded.provider = "gemini";
+                        loaded.save();
+                    } else if (loaded.provider == null) {
+                        loaded.provider = "custom";
                         loaded.save();
                     }
                     McFriend.LOGGER.info("Настройки прочитаны: {}", path);
@@ -73,10 +76,10 @@ replace(
 replace(
     settings,
     "    public Llm.Settings forRequest() {",
-    "    public boolean requiresApiKey() {\\n"
+    "    public boolean requiresApiKey() {\n"
     "        return !\"ollama\".equals(this.provider) && !this.url.startsWith(\"http://127.0.0.1\") "
-    "&& !this.url.startsWith(\"http://localhost\");\\n"
-    "    }\\n\\n"
+    "&& !this.url.startsWith(\"http://localhost\");\n"
+    "    }\n\n"
     "    public Llm.Settings forRequest() {",
     "provider key requirement helper",
 )
