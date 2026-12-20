@@ -102,7 +102,7 @@ public final class BoryaBrain {
     public static void tick(BoryaEntity borya) {
         if (borya.level().isClientSide || !borya.isAlive()) return;
         Settings settings = Settings.get();
-        if (!settings.enabled || !settings.aiReactionsEnabled || blank(settings.apiKey)) return;
+        if (!settings.enabled || !settings.aiReactionsEnabled || settings.requiresApiKey()) return;
 
         State state = STATES.computeIfAbsent(borya.getUUID(), ignored -> new State());
         long now = borya.level().getGameTime();
@@ -136,7 +136,7 @@ public final class BoryaBrain {
     public static boolean chat(BoryaEntity borya, ServerPlayer player, String message) {
         if (message == null || message.isBlank()) return false;
         Settings settings = Settings.get();
-        if (!settings.enabled || blank(settings.apiKey)) {
+        if (!settings.enabled || settings.requiresApiKey()) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                     "Сначала настрой DeepSeek в меню Бори клавишей P."));
             return false;
@@ -159,7 +159,7 @@ public final class BoryaBrain {
 
     public static boolean dialogue(BoryaEntity borya, ServerPlayer player, String name, String task, List<String> answers) {
         Settings settings = Settings.get();
-        if (!settings.enabled || blank(settings.apiKey)) return false;
+        if (!settings.enabled || settings.requiresApiKey()) return false;
         State state = STATES.computeIfAbsent(borya.getUUID(), ignored -> new State());
         String prompt = "СИТУАЦИЯ ДИАЛОГА «" + name + "».\n" + task
                 + "\nВозможные ответы игрока: " + String.join(", ", answers);
@@ -168,7 +168,7 @@ public final class BoryaBrain {
 
     private static boolean request(BoryaEntity borya, ServerPlayer player, String userPrompt, String source, State state) {
         Settings settings = Settings.get();
-        if (!settings.enabled || blank(settings.apiKey) || state.thinking) return false;
+        if (!settings.enabled || settings.requiresApiKey() || state.thinking) return false;
         if (!(borya.level() instanceof ServerLevel world)) return false;
 
         state.thinking = true;
@@ -201,7 +201,7 @@ public final class BoryaBrain {
     private static void observe(Level level, Player player, String event, boolean urgent) {
         if (level.isClientSide || !(level instanceof ServerLevel world) || player == null || player.isSpectator()) return;
         Settings settings = Settings.get();
-        if (!settings.enabled || !settings.aiReactionsEnabled || blank(settings.apiKey)) return;
+        if (!settings.enabled || !settings.aiReactionsEnabled || settings.requiresApiKey()) return;
         double radius = range(settings);
         AABB area = player.getBoundingBox().inflate(radius);
         for (BoryaEntity borya : world.getEntitiesOfClass(BoryaEntity.class, area, Entity::isAlive)) {
@@ -211,7 +211,7 @@ public final class BoryaBrain {
 
     private static void observeBorya(BoryaEntity borya, Player player, String event, boolean urgent) {
         Settings settings = Settings.get();
-        if (!settings.enabled || !settings.aiReactionsEnabled || blank(settings.apiKey)) return;
+        if (!settings.enabled || !settings.aiReactionsEnabled || settings.requiresApiKey()) return;
         if (!(borya.level() instanceof ServerLevel)) return;
         State state = STATES.computeIfAbsent(borya.getUUID(), ignored -> new State());
         if (state.player != null && !state.player.equals(player.getUUID())) state.events.clear();
