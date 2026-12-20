@@ -3,7 +3,7 @@
   "id": "borya_ai",
   "version": "${version}",
   "name": "Borya AI",
-  "description": "Adds an in-game DeepSeek API settings menu and optional test chat for the McFriend Borya mod.",
+  "description": "Adds DeepSeek chat replies to the native speech bubble of McFriend's Borya entity.",
   "authors": [
     "cuporaft001"
   ],

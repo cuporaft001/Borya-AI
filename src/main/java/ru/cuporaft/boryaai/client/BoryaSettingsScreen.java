@@ -89,7 +89,7 @@ public final class BoryaSettingsScreen extends Screen {
         try {
             config = BoryaAiConfig.load();
             status = config.hasApiKey()
-                    ? "Ключ сохранён. DeepSeek готов к проверке."
+                    ? "Ключ сохранён. DeepSeek готов к разговору с Борей."
                     : "Вставь API-ключ, затем нажми «Сохранить».";
         } catch (IOException exception) {
             config = new BoryaAiConfig();
@@ -127,7 +127,7 @@ public final class BoryaSettingsScreen extends Screen {
             draft.save();
             config = draft;
             status = draft.hasApiKey()
-                    ? "Сохранено. Ключ будет использоваться в тестовом чате Borya-AI."
+                    ? "Сохранено. Ключ используется для разговора с настоящей Борей."
                     : "Ключ очищен.";
         } catch (IOException exception) {
             status = "Не удалось сохранить настройки: " + safeMessage(exception);
@@ -180,7 +180,7 @@ public final class BoryaSettingsScreen extends Screen {
         context.drawTextWithShadow(textRenderer, "Модель (deepseek-flash или deepseek-v4-pro)", left, 107, 0xE0E0E0);
         context.drawTextWithShadow(textRenderer, "Адрес: https://api.deepseek.com/chat/completions", left, 179, 0xAAB8C8);
         context.drawTextWithShadow(textRenderer, status, left, 193, 0xF0D38A);
-        context.drawTextWithShadow(textRenderer, "Сейчас ключ используется тестовым чатом Borya-AI.", left, 205, 0x9AA8B8);
+        context.drawTextWithShadow(textRenderer, "Чат открывается клавишей O рядом с Борей.", left, 205, 0x9AA8B8);
 
         super.render(context, mouseX, mouseY, delta);
     }
