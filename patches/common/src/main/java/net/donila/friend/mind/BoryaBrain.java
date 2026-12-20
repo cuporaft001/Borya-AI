@@ -55,7 +55,7 @@ public final class BoryaBrain {
         });
         Platform.get().events().useItem((player, level, hand) -> {
             ItemStack stack = player.getItemInHand(hand);
-            if (!stack.isEmpty() && (stack.isEdible() || stack.isDamageableItem())) {
+            if (!stack.isEmpty()) {
                 observe(level, player, "ты использовал " + stack.getHoverName().getString(), false);
             }
             return InteractionResultHolder.pass(stack);
