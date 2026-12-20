@@ -23,7 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Native DeepSeek brain attached directly to McFriend's real BoryaEntity. */
+/** Native multi-provider AI brain attached directly to McFriend's real BoryaEntity. */
 public final class BoryaBrain {
     private static final Map<UUID, State> STATES = new ConcurrentHashMap<>();
     private static final int MAX_EVENTS = 8;
@@ -138,7 +138,7 @@ public final class BoryaBrain {
         Settings settings = Settings.get();
         if (!settings.enabled || settings.requiresApiKey()) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                    "Сначала настрой DeepSeek в меню Бори клавишей P."));
+                    "Сначала настрой ИИ в меню Бори клавишей P."));
             return false;
         }
         if (borya.distanceTo(player) > range(settings)) {
@@ -180,9 +180,9 @@ public final class BoryaBrain {
                     if (borya.isRemoved() || !borya.isAlive() || borya.level() != world) return;
                     if (error != null) {
                         String reason = rootMessage(error);
-                        McFriend.LOGGER.warn("Боря: DeepSeek не ответил: {}", reason);
+                        McFriend.LOGGER.warn("Боря: ИИ-провайдер не ответил: {}", reason);
                         if (player.isAlive()) {
-                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("DeepSeek не ответил: " + reason));
+                            player.sendSystemMessage(net.minecraft.network.chat.Component.literal("ИИ-провайдер не ответил: " + reason));
                         }
                         return;
                     }
