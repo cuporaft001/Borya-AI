@@ -8,13 +8,26 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.UUID;
 
 /** Sends only a small, non-identifying snapshot of the current game state to the model. */
 public final class GameContext {
     private static final String BORYA_CLASS = "net.donila.friend.entity.BoryaEntity";
 
     private GameContext() {}
+
+    public static UUID nearestBoryaUuid(MinecraftClient client) {
+        if (client == null || client.player == null || client.world == null) return null;
+        List<Entity> boryas = client.world.getEntitiesByClass(Entity.class,
+                client.player.getBoundingBox().expand(8.0),
+                entity -> BORYA_CLASS.equals(entity.getClass().getName()));
+        return boryas.stream()
+                .min(Comparator.comparingDouble(entity -> entity.squaredDistanceTo(client.player)))
+                .map(Entity::getUuid)
+                .orElse(null);
+    }
 
     public static String describe(MinecraftClient client) {
         if (client == null || client.player == null || client.world == null) {
