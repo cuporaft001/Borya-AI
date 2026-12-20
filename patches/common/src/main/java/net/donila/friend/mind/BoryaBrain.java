@@ -119,6 +119,12 @@ public final class BoryaBrain {
         request(borya, player, "РЕАКЦИЯ НА СОБЫТИЯ ИГРОКА\n" + events, "наблюдение", state);
     }
 
+    public static void gift(BoryaEntity borya, Player player, ItemStack stack) {
+        if (player instanceof ServerPlayer serverPlayer && stack != null && !stack.isEmpty()) {
+            observeBorya(borya, serverPlayer, "ты подарил мне " + stack.getHoverName().getString(), false);
+        }
+    }
+
     public static boolean chat(BoryaEntity borya, ServerPlayer player, String message) {
         if (message == null || message.isBlank()) return false;
         Settings settings = Settings.get();
