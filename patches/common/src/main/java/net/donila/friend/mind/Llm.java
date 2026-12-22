@@ -86,6 +86,8 @@ public final class Llm {
         root.addProperty("temperature", settings.temperature());
         root.addProperty("max_tokens", settings.maxTokens());
         root.addProperty("stream", false);
+        // Borya speaks through the in-game text bubble; never request provider tool execution.
+        root.addProperty("tool_choice", "none");
         root.add("messages", messages);
         return root.toString();
     }
