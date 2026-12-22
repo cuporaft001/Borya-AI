@@ -128,18 +128,99 @@ public final class Llm {
                 String content = readContent(message.get("content"));
                 if (content.isBlank()) content = readContent(message.get("refusal"));
                 if (!content.isBlank()) return tidy(content);
+                // Some OpenAI-compatible providers put the actual spoken reply inside
+                // a function/tool argument instead of message.content. Extract only
+                // explicit speech/text fields; never execute the tool call.
+                String toolText = extractToolText(message);
+                if (!toolText.isBlank()) return tidy(toolText);
             }
             String legacyText = readContent(choice.get("text"));
             if (!legacyText.isBlank()) return tidy(legacyText);
             String finish = choice.has("finish_reason") && !choice.get("finish_reason").isJsonNull()
                     ? choice.get("finish_reason").getAsString() : "не указан";
-            throw new LlmUnavailable("ответ модели не содержит текста (finish_reason=" + finish + "). " +
-                    "Возможно, бесплатная модель вернула пустой результат или только tool call.");
+            String toolInfo = messageElement != null && messageElement.isJsonObject()
+                    ? describeToolCalls(messageElement.getAsJsonObject()) : "tool_calls отсутствуют";
+            throw new LlmUnavailable("модель не вернула текст (finish_reason=" + finish + "; " +
+                    toolInfo + "). Провайдер не выдал обычный текстовый ответ.");
         } catch (LlmUnavailable e) {
             throw e;
         } catch (Exception e) {
             throw new LlmUnavailable("не удалось разобрать JSON ответа: " + shorten(json), e);
         }
+    }
+
+    private static String extractToolText(JsonObject message) {
+        JsonElement callsElement = message.get("tool_calls");
+        if (callsElement != null && callsElement.isJsonArray()) {
+            for (JsonElement callElement : callsElement.getAsJsonArray()) {
+                if (callElement == null || !callElement.isJsonObject()) continue;
+                JsonObject call = callElement.getAsJsonObject();
+                JsonElement functionElement = call.get("function");
+                if (functionElement == null || !functionElement.isJsonObject()) continue;
+                JsonObject function = functionElement.getAsJsonObject();
+                JsonElement arguments = function.get("arguments");
+                if (arguments == null || arguments.isJsonNull()) continue;
+                try {
+                    JsonElement parsed = arguments.isJsonPrimitive()
+                            ? JsonParser.parseString(arguments.getAsString()) : arguments;
+                    if (parsed != null && parsed.isJsonObject()) {
+                        JsonObject args = parsed.getAsJsonObject();
+                        for (String key : new String[]{"spoken_text", "speech", "say", "reply", "response", "message", "text", "content"}) {
+                            String value = readContent(args.get(key));
+                            if (!value.isBlank()) return value;
+                        }
+                    }
+                } catch (RuntimeException ignored) {}
+            }
+        }
+        // Legacy OpenAI function_call shape.
+        JsonElement legacy = message.get("function_call");
+        if (legacy != null && legacy.isJsonObject()) {
+            JsonElement arguments = legacy.getAsJsonObject().get("arguments");
+            try {
+                if (arguments != null && !arguments.isJsonNull()) {
+                    JsonElement parsed = arguments.isJsonPrimitive()
+                            ? JsonParser.parseString(arguments.getAsString()) : arguments;
+                    if (parsed != null && parsed.isJsonObject()) {
+                        JsonObject args = parsed.getAsJsonObject();
+                        for (String key : new String[]{"spoken_text", "speech", "say", "reply", "response", "message", "text", "content"}) {
+                            String value = readContent(args.get(key));
+                            if (!value.isBlank()) return value;
+                        }
+                    }
+                }
+            } catch (RuntimeException ignored) {}
+        }
+        return "";
+    }
+
+    private static String describeToolCalls(JsonObject message) {
+        JsonElement callsElement = message.get("tool_calls");
+        if (callsElement == null || !callsElement.isJsonArray() || callsElement.getAsJsonArray().isEmpty()) {
+            return message.has("function_call") ? "legacy function_call без текстового content" : "tool_calls отсутствуют";
+        }
+        StringBuilder info = new StringBuilder("tool_calls=");
+        for (JsonElement callElement : callsElement.getAsJsonArray()) {
+            if (callElement == null || !callElement.isJsonObject()) continue;
+            JsonObject call = callElement.getAsJsonObject();
+            JsonElement functionElement = call.get("function");
+            if (functionElement != null && functionElement.isJsonObject()) {
+                JsonObject function = functionElement.getAsJsonObject();
+                if (info.length() > 11) info.append(", ");
+                info.append(function.has("name") ? function.get("name").getAsString() : "unknown");
+                JsonElement arguments = function.get("arguments");
+                try {
+                    JsonElement parsed = arguments != null && arguments.isJsonPrimitive()
+                            ? JsonParser.parseString(arguments.getAsString()) : arguments;
+                    if (parsed != null && parsed.isJsonObject()) {
+                        info.append(" keys=").append(parsed.getAsJsonObject().keySet());
+                    }
+                } catch (RuntimeException ignored) {
+                    info.append(" arguments=не-JSON");
+                }
+            }
+        }
+        return info.toString();
     }
 
     private static String readContent(JsonElement element) {
